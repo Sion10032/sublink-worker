@@ -146,4 +146,119 @@ describe('UDP handling in proxy conversion', () => {
             expect(singboxProxy.udp).toBeUndefined();
         });
     });
+
+    describe('enableUdp parameter in ClashConfigBuilder', () => {
+        it('should add udp: true to shadowsocks proxy when enableUdp is true', () => {
+            const proxy = {
+                tag: 'SS-Test',
+                type: 'shadowsocks',
+                server: 'example.com',
+                server_port: 443,
+                method: 'aes-128-gcm',
+                password: 'test-password'
+            };
+
+            const builder = new ClashConfigBuilder('', [], [], null, 'zh-CN', null, false, false, null, null, true, true);
+            const converted = builder.convertProxy(proxy);
+
+            expect(converted.udp).toBe(true);
+            expect(converted.name).toBe('SS-Test');
+            expect(converted.type).toBe('ss');
+        });
+
+        it('should add udp: true to vmess proxy when enableUdp is true', () => {
+            const proxy = {
+                tag: 'VMess-Test',
+                type: 'vmess',
+                server: 'example.com',
+                server_port: 443,
+                uuid: 'test-uuid',
+                security: 'auto'
+            };
+
+            const builder = new ClashConfigBuilder('', [], [], null, 'zh-CN', null, false, false, null, null, true, true);
+            const converted = builder.convertProxy(proxy);
+
+            expect(converted.udp).toBe(true);
+            expect(converted.name).toBe('VMess-Test');
+        });
+
+        it('should add udp: true to vless proxy when enableUdp is true', () => {
+            const proxy = {
+                tag: 'VLESS-Test',
+                type: 'vless',
+                server: 'example.com',
+                server_port: 443,
+                uuid: 'test-uuid'
+            };
+
+            const builder = new ClashConfigBuilder('', [], [], null, 'zh-CN', null, false, false, null, null, true, true);
+            const converted = builder.convertProxy(proxy);
+
+            expect(converted.udp).toBe(true);
+        });
+
+        it('should add udp: true to trojan proxy when enableUdp is true', () => {
+            const proxy = {
+                tag: 'Trojan-Test',
+                type: 'trojan',
+                server: 'example.com',
+                server_port: 443,
+                password: 'test-password',
+                tls: { enabled: true, server_name: 'example.com' }
+            };
+
+            const builder = new ClashConfigBuilder('', [], [], null, 'zh-CN', null, false, false, null, null, true, true);
+            const converted = builder.convertProxy(proxy);
+
+            expect(converted.udp).toBe(true);
+        });
+
+        it('should override proxy udp field when enableUdp is true', () => {
+            const proxyWithUdpFalse = {
+                tag: 'TestProxy',
+                type: 'vless',
+                server: 'example.com',
+                server_port: 443,
+                uuid: 'test-uuid',
+                udp: false
+            };
+
+            const builder = new ClashConfigBuilder('', [], [], null, 'zh-CN', null, false, false, null, null, true, true);
+            const converted = builder.convertProxy(proxyWithUdpFalse);
+
+            expect(converted.udp).toBe(true);
+        });
+
+        it('should fall back to the upstream default when enableUdp is false', () => {
+            const proxy = {
+                tag: 'TestProxy',
+                type: 'vless',
+                server: 'example.com',
+                server_port: 443,
+                uuid: 'test-uuid'
+            };
+
+            const builder = new ClashConfigBuilder('', [], [], null, 'zh-CN', null, false, false, null, null, true, false);
+            const converted = builder.convertProxy(proxy);
+
+            expect(converted.udp).toBe(true);
+        });
+
+        it('should preserve proxy udp field when enableUdp is false', () => {
+            const proxyWithUdpTrue = {
+                tag: 'TestProxy',
+                type: 'vless',
+                server: 'example.com',
+                server_port: 443,
+                uuid: 'test-uuid',
+                udp: true
+            };
+
+            const builder = new ClashConfigBuilder('', [], [], null, 'zh-CN', null, false, false, null, null, true, false);
+            const converted = builder.convertProxy(proxyWithUdpTrue);
+
+            expect(converted.udp).toBe(true);
+        });
+    });
 });
