@@ -48,11 +48,11 @@ function getClashUdpValue(proxy, defaultEnabled = true) {
 }
 
 export class ClashConfigBuilder extends BaseConfigBuilder {
-    constructor(inputString, selectedRules, customRules, baseConfig, lang, userAgent, groupByCountry = false, enableClashUI = false, externalController, externalUiDownloadUrl, includeAutoSelect = true, inlineSubscriptions = false) {
+    constructor(inputString, selectedRules, customRules, baseConfig, lang, userAgent, groupByCountry = false, enableClashUI = false, externalController, externalUiDownloadUrl, includeAutoSelect = true, inlineSubscriptions = false, mergeUserGroups = true) {
         if (!baseConfig) {
             baseConfig = CLASH_CONFIG;
         }
-        super(inputString, baseConfig, lang, userAgent, groupByCountry, includeAutoSelect, inlineSubscriptions);
+        super(inputString, baseConfig, lang, userAgent, groupByCountry, includeAutoSelect, inlineSubscriptions, mergeUserGroups);
         this.selectedRules = selectedRules;
         this.customRules = customRules;
         this.countryGroupNames = [];
