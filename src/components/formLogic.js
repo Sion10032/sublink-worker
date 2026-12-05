@@ -90,6 +90,7 @@ export const formLogicFn = (t) => {
             enableClashUI: false,
             externalController: '',
             externalUiDownloadUrl: '',
+            providerInterval: '',
             configType: 'singbox',
             configEditor: '',
             savingConfig: false,
@@ -140,6 +141,7 @@ export const formLogicFn = (t) => {
                 this.enableClashUI = localStorage.getItem('enableClashUI') === 'true';
                 this.externalController = localStorage.getItem('externalController') || '';
                 this.externalUiDownloadUrl = localStorage.getItem('externalUiDownloadUrl') || '';
+                this.providerInterval = localStorage.getItem('providerInterval') || '';
                 this.customUA = localStorage.getItem('userAgent') || '';
                 this.fileName = localStorage.getItem('fileName') || '';
                 this.configEditor = localStorage.getItem('configEditor') || '';
@@ -174,6 +176,7 @@ export const formLogicFn = (t) => {
                 this.$watch('enableClashUI', val => localStorage.setItem('enableClashUI', val));
                 this.$watch('externalController', val => localStorage.setItem('externalController', val));
                 this.$watch('externalUiDownloadUrl', val => localStorage.setItem('externalUiDownloadUrl', val));
+                this.$watch('providerInterval', val => localStorage.setItem('providerInterval', val));
                 this.$watch('customUA', val => localStorage.setItem('userAgent', val));
                 this.$watch('fileName', val => localStorage.setItem('fileName', val));
                 this.$watch('configEditor', val => {
@@ -395,6 +398,7 @@ export const formLogicFn = (t) => {
                     if (this.externalController) params.append('external_controller', this.externalController);
                     if (this.externalUiDownloadUrl) params.append('external_ui_download_url', this.externalUiDownloadUrl);
                     if (this.fileName) params.append('filename', this.fileName);
+                    if (this.providerInterval !== '') params.append('provider_interval', this.providerInterval);
 
                     // Add configId if present in URL
                     const urlParams = new URLSearchParams(window.location.search);
@@ -645,6 +649,11 @@ export const formLogicFn = (t) => {
                     this.externalUiDownloadUrl = externalUiDownloadUrl;
                 }
 
+                const providerInterval = params.get('provider_interval');
+                if (providerInterval !== null) {
+                    this.providerInterval = providerInterval;
+                }
+
                 const ua = params.get('ua');
                 if (ua) {
                     this.customUA = ua;
@@ -663,7 +672,7 @@ export const formLogicFn = (t) => {
 
                 // Expand advanced options if any advanced settings are present
                 if (selectedRules || customRules || this.groupByCountry || this.enableClashUI || this.inlineSubscriptions ||
-                    !this.mergeUserGroups || externalController || externalUiDownloadUrl || ua || configId || fileName) {
+                    !this.mergeUserGroups || externalController || externalUiDownloadUrl || providerInterval || ua || configId || fileName) {
                     this.showAdvanced = true;
                 }
             }

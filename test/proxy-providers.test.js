@@ -539,3 +539,50 @@ describe('Auto Proxy Providers Detection', () => {
         });
     });
 });
+
+describe('Proxy provider update interval', () => {
+    afterEach(() => {
+        vi.clearAllMocks();
+    });
+
+    const buildClash = async (providerInterval) => {
+        fetchSubscriptionWithFormat.mockResolvedValue({
+            content: mockClashYaml,
+            format: 'clash',
+            url: 'https://example.com/clash-sub?token=xxx'
+        });
+        const builder = new ClashConfigBuilder(
+            'https://example.com/clash-sub?token=xxx',
+            [],
+            [],
+            null,
+            'zh-CN',
+            'test-agent',
+            false, // groupByCountry
+            false, // enableClashUI
+            null, // externalController
+            null, // externalUiDownloadUrl
+            true, // includeAutoSelect
+            false, // inlineSubscriptions
+            true, // mergeUserGroups
+            providerInterval
+        );
+        const config = yaml.load(await builder.build());
+        return Object.values(config['proxy-providers'])[0];
+    };
+
+    it('falls back to one hour when no interval is given', async () => {
+        const provider = await buildClash(undefined);
+        expect(provider.interval).toBe(3600);
+    });
+
+    it('uses the requested interval', async () => {
+        const provider = await buildClash(86400);
+        expect(provider.interval).toBe(86400);
+    });
+
+    it('keeps interval 0 so the client stops auto updating', async () => {
+        const provider = await buildClash(0);
+        expect(provider.interval).toBe(0);
+    });
+});

@@ -47,8 +47,11 @@ function getClashUdpValue(proxy, defaultEnabled = true) {
     return defaultEnabled;
 }
 
+// mihomo refreshes http providers on this schedule; 0 disables auto refresh.
+export const DEFAULT_PROVIDER_INTERVAL = 3600;
+
 export class ClashConfigBuilder extends BaseConfigBuilder {
-    constructor(inputString, selectedRules, customRules, baseConfig, lang, userAgent, groupByCountry = false, enableClashUI = false, externalController, externalUiDownloadUrl, includeAutoSelect = true, inlineSubscriptions = false, mergeUserGroups = true) {
+    constructor(inputString, selectedRules, customRules, baseConfig, lang, userAgent, groupByCountry = false, enableClashUI = false, externalController, externalUiDownloadUrl, includeAutoSelect = true, inlineSubscriptions = false, mergeUserGroups = true, providerInterval = DEFAULT_PROVIDER_INTERVAL) {
         if (!baseConfig) {
             baseConfig = CLASH_CONFIG;
         }
@@ -60,6 +63,7 @@ export class ClashConfigBuilder extends BaseConfigBuilder {
         this.enableClashUI = enableClashUI;
         this.externalController = externalController;
         this.externalUiDownloadUrl = externalUiDownloadUrl;
+        this.providerInterval = providerInterval;
     }
 
     /**
@@ -83,7 +87,7 @@ export class ClashConfigBuilder extends BaseConfigBuilder {
                 type: 'http',
                 url: url,
                 path: `./proxy_providers/${name}.yaml`,
-                interval: 3600,
+                interval: this.providerInterval,
                 'health-check': {
                     enable: true,
                     url: 'https://www.gstatic.com/generate_204',
