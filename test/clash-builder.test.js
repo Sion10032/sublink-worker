@@ -116,4 +116,23 @@ ss://YWVzLTEyOC1nY206dGVzdA@example.com:444#US-Node-1
     expect(fallbackGroup).toBeDefined();
     expect(fallbackGroup.proxies[0]).not.toBe('DIRECT');
   });
+
+  it('should default Bilibili to DIRECT and Ad Block to REJECT', async () => {
+    const input = `
+ss://YWVzLTEyOC1nY206dGVzdA@example.com:443#HK-Node-1
+ss://YWVzLTEyOC1nY206dGVzdA@example.com:444#US-Node-1
+    `;
+
+    const builder = new ClashConfigBuilder(input, ['Bilibili', 'Ad Block'], [], null, 'zh-CN', 'test-agent');
+    const built = yaml.load(await builder.build());
+    const groups = built['proxy-groups'] || [];
+
+    const bilibiliGroup = groups.find(g => g.name === t('outboundNames.Bilibili'));
+    expect(bilibiliGroup).toBeDefined();
+    expect(bilibiliGroup.proxies.slice(0, 2)).toEqual(['DIRECT', 'REJECT']);
+
+    const adBlockGroup = groups.find(g => g.name === t('outboundNames.Ad Block'));
+    expect(adBlockGroup).toBeDefined();
+    expect(adBlockGroup.proxies.slice(0, 2)).toEqual(['REJECT', 'DIRECT']);
+  });
 });
