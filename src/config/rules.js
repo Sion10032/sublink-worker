@@ -98,9 +98,13 @@ export const UNIFIED_RULES = [
 	}
 ];
 
-// Rule names that should default to DIRECT instead of Node Select
-export const DIRECT_DEFAULT_RULES = new Set(['Private', 'Location:CN']);
+// Rule names that should default to DIRECT (order: DIRECT, REJECT, proxies...)
+export const DIRECT_DEFAULT_RULES = new Set(['Private', 'Location:CN', 'Bilibili']);
+// Ad Block maps to a plain reject action in sing-box, so it never needs a group there.
 export const REJECT_ACTION_RULES = new Set(['Ad Block']);
+
+// Rule names that should default to REJECT (order: REJECT, DIRECT, proxies...)
+export const REJECT_DEFAULT_RULES = new Set(['Ad Block']);
 
 export const PREDEFINED_RULE_SETS = {
 	minimal: ['Location:CN', 'Private', 'Non-China'],

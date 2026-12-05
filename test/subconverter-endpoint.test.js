@@ -142,6 +142,15 @@ describe('GET /subconverter', () => {
         expect(text).toMatch(/custom_proxy_group=.*国内服务.*select.*\[]DIRECT/);
     });
 
+    it('maps Bilibili to DIRECT', async () => {
+        const app = createTestApp();
+        const rules = JSON.stringify(['Bilibili', 'Google']);
+        const res = await app.request(`http://localhost/subconverter?selectedRules=${encodeURIComponent(rules)}`);
+        const text = await res.text();
+
+        expect(text).toMatch(/custom_proxy_group=.*哔哩哔哩.*select`\[\]DIRECT`\[\]REJECT/);
+    });
+
     it('maps other rules to Node Select', async () => {
         const app = createTestApp();
         const rules = JSON.stringify(['Google']);
