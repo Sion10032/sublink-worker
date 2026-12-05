@@ -7,7 +7,7 @@ import { Form } from '../components/Form.jsx';
 import { Footer } from '../components/Footer.jsx';
 import { UpdateChecker } from '../components/UpdateChecker.jsx';
 import { SingboxConfigBuilder } from '../builders/SingboxConfigBuilder.js';
-import { ClashConfigBuilder } from '../builders/ClashConfigBuilder.js';
+import { ClashConfigBuilder, DEFAULT_PROVIDER_INTERVAL } from '../builders/ClashConfigBuilder.js';
 import { SurgeConfigBuilder } from '../builders/SurgeConfigBuilder.js';
 import { createTranslator, resolveLanguage } from '../i18n/index.js';
 import { encodeBase64, tryDecodeSubscriptionLines } from '../utils.js';
@@ -139,6 +139,7 @@ export function createApp(bindings = {}) {
             const enableClashUI = parseBooleanFlag(c.req.query('enable_clash_ui'));
             const externalController = c.req.query('external_controller');
             const externalUiDownloadUrl = c.req.query('external_ui_download_url');
+            const providerInterval = parseProviderInterval(c.req.query('provider_interval'));
             const configId = c.req.query('configId');
             const lang = c.get('lang');
 
@@ -159,7 +160,8 @@ export function createApp(bindings = {}) {
                 enableClashUI,
                 externalController,
                 externalUiDownloadUrl,
-                includeAutoSelect
+                includeAutoSelect,
+                providerInterval
             );
             await builder.build();
             const userinfo = builder.getSubscriptionUserinfo();
@@ -448,6 +450,17 @@ function parseJsonArray(raw) {
 
 function parseBooleanFlag(value) {
     return value === 'true' || value === true;
+}
+
+function parseProviderInterval(value) {
+    if (value === null || value === undefined || value === '') {
+        return DEFAULT_PROVIDER_INTERVAL;
+    }
+    const interval = Number(value);
+    if (!Number.isInteger(interval) || interval < 0) {
+        return DEFAULT_PROVIDER_INTERVAL;
+    }
+    return interval;
 }
 
 function parseSemverLike(value) {
